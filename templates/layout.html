@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="h-full dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Title -->
+    <title>
+      {% if title %} FastAPI Blog - {{ title }} {% else %} FastAPI Blog {% endif
+      %}
+    </title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat&family=Nunito&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/main.css') }}"
+    />
+  </head>
+
+  <body
+    class="min-h-full flex flex-col bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200"
+  >
+    <!-- ================= HEADER ================= -->
+    <header class="bg-slate-700 text-white fixed top-0 w-full shadow-md z-50">
+      <nav
+        class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center"
+      >
+        <!-- Logo -->
+        <a href="{{url_for('home')}}" class="font-bold text-lg">
+          FastAPI Blog
+        </a>
+
+        <!-- Right Nav -->
+        <div class="flex items-center gap-3">
+          <a
+            href="#"
+            class="border border-white px-3 py-1 rounded hover:bg-white hover:text-slate-700 transition"
+          >
+            Login
+          </a>
+
+          <a
+            href="#"
+            class="bg-white text-slate-700 px-3 py-1 rounded hover:bg-gray-200 transition"
+          >
+            Register
+          </a>
+
+          <!-- Theme Dropdown -->
+          <div class="relative">
+            <button id="themeBtn" class="px-2 py-1 border rounded">
+              🌗 Auto
+            </button>
+
+            <div
+              id="themeMenu"
+              class="hidden absolute right-0 mt-2 bg-white dark:bg-gray-800 text-black dark:text-white shadow rounded"
+            >
+              <button
+                class="block px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-700 w-full text-left"
+                data-theme="light"
+              >
+                🌝 Light
+              </button>
+              <button
+                class="block px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-700 w-full text-left"
+                data-theme="dark"
+              >
+                🌚 Dark
+              </button>
+              <button
+                class="block px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-700 w-full text-left"
+                data-theme="auto"
+              >
+                🌗 Auto
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-grow pt-20">
+      <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Content -->
+        <div class="md:col-span-2">
+          {% block content %} {% endblock content %}
+        </div>
+
+        <!-- Sidebar -->
+        <aside>
+          <div class="bg-white dark:bg-gray-800 p-4 rounded shadow">
+            <h3 class="font-semibold text-lg mb-2">Our Sidebar</h3>
+
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              You can put any information here you'd like.
+            </p>
+
+            <ul class="space-y-2">
+              <li class="p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                Latest Posts
+              </li>
+              <li class="p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                Announcements
+              </li>
+              <li class="p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                Calendars
+              </li>
+              <li class="p-2 bg-gray-100 dark:bg-gray-700 rounded">etc</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-gray-200 dark:bg-gray-800 border-t mt-10 py-4">
+      <div class="max-w-7xl mx-auto text-center text-sm">
+        © <span id="year"></span> Nikhil Sharma
+      </div>
+    </footer>
+
+    <!-- Year Script -->
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+
+    <!-- Theme Toggle -->
+    <script>
+      const root = document.documentElement;
+      const btn = document.getElementById("themeBtn");
+      const menu = document.getElementById("themeMenu");
+
+      const setTheme = (theme) => {
+        if (theme === "auto") {
+          root.classList.toggle(
+            "dark",
+            window.matchMedia("(prefers-color-scheme: dark)").matches,
+          );
+        } else {
+          root.classList.toggle("dark", theme === "dark");
+        }
+        localStorage.setItem("theme", theme);
+        btn.textContent = {
+          light: "🌝 Light",
+          dark: "🌚 Dark",
+          auto: "🌗 Auto",
+        }[theme];
+      };
+
+      btn.addEventListener("click", () => menu.classList.toggle("hidden"));
+
+      document.querySelectorAll("[data-theme]").forEach((el) => {
+        el.addEventListener("click", () => {
+          setTheme(el.dataset.theme);
+          menu.classList.add("hidden");
+        });
+      });
+
+      setTheme(localStorage.getItem("theme") || "auto");
+    </script>
+  </body>
+</html>
