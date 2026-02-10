@@ -5,6 +5,8 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from schema import PostBase,ResponsePost
+
 
 app = FastAPI()
 
@@ -12,7 +14,7 @@ templates = Jinja2Templates(directory='templates')
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-posts: list[dict] = [
+posts: list[ResponsePost] = [
     {
         "id": 1,
         "author": "Corey Schafer",
@@ -34,7 +36,7 @@ posts: list[dict] = [
 def home(request:Request):
     return templates.TemplateResponse(request=request, name='home.html', context={'posts': posts, 'title': 'Home'})
 
-@app.get('/post/{post_id}')
+@app.get('/post/{post_id}', include_in_schema=False)
 def get_post_by_id(request:Request,post_id: int):
     for post in posts:
         if post_id == post.get('id'):
@@ -42,16 +44,31 @@ def get_post_by_id(request:Request,post_id: int):
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Post not found')
     
 
-@app.get('/api/posts')
+@app.get('/api/posts', response_model=list[ResponsePost])
 def get_posts():
     return posts
 
-@app.get('/api/post/{post_id}')
+@app.get('/api/post/{post_id}', response_model=ResponsePost)
 def get_single_post(post_id: int):
     for post in posts:
         if post_id == post.get('id'):
             return post
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Post not found')
+
+@app.post('/api/post', response_model=ResponsePost)
+def crate_post(post:PostBase):
+    max_post = len(posts) + 1
+    new_post = ResponsePost(author=post.author, content=post.content, date_posted=post.date_posted, id=max_post, title=post.title)
+    posts.append(new_post)
+    return new_post
+
+@app.delete('/api/post/{post_id}')
+def delete_post(post_id: int):
+    for i, post in enumerate(posts):
+        if post['id'] == post_id:
+            deleted = posts.pop(i)
+            return deleted      
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail='Post Not Found')
 
 
 
