@@ -1,22 +1,38 @@
-from pydantic import BaseModel, Field, field_serializer
-from datetime import datetime, timezone
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+
+class UserBase(BaseModel):
+    username: str = Field(min_length=1, max_length=50)
+    email: EmailStr = Field(max_length=120)
+
+
+class UserCreate(UserBase):
+    pass
+
+
+class UserResponse(UserBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    image_file: str | None
+    image_path: str
+
 
 class PostBase(BaseModel):
-    author: str
-    title: str
-    content: str
-    date_posted: datetime | str = Field(
-        default_factory=lambda: datetime.now(timezone.utc))
-    @field_serializer('date_posted')
-    def format_data(self, value:datetime | str):
-        if isinstance(value, str):
-            try:
-                value = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            except Exception:
-                return value 
-        return value.strftime("%B %d, %Y")
+    title: str = Field(min_length=1, max_length=100)
+    content: str = Field(min_length=1)
 
 
+class PostCreate(PostBase):
+    user_id: int 
 
-class ResponsePost(PostBase):
+
+class PostResponse(PostBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
+    user_id: int
+    date_posted: datetime
+    author: UserResponse

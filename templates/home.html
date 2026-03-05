@@ -5,8 +5,8 @@
     <!-- Profile Image -->
     <img
       class="rounded-full flex-shrink-0 w-16 h-16 object-cover"
-      src="{{ url_for('static', path='profile_pics/default.jpg') }}"
-      alt="{{ post.author }} profile picture"
+      src="{{ post.author.image_path }}"
+      alt="{{ post.author.username }} profile picture"
       loading="lazy"
     />
 
@@ -15,13 +15,13 @@
       <!-- Metadata -->
       <div class="mb-2 text-sm text-gray-500 dark:text-gray-400">
         <a
-          href="#"
+          href="{{url_for('user_posts', user_id=post.author.id)}}"
           class="font-medium text-blue-600 dark:text-blue-400 hover:underline"
         >
-          {{ post.author }}
+          {{ post.author.username }}
         </a>
         <span class="mx-1">•</span>
-        <small>{{ post.date_posted }}</small>
+        <small>{{ post.date_posted.strftime("%B %d, %Y") }}</small>
       </div>
 
       <!-- Title -->
