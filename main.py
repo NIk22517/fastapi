@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from schema import PostResponse, UserResponse, UserCreate, PostCreate
+from schema import PostResponse, UserResponse, UserCreate, PostCreate, PostUpdate
 import modals
 from db import Base,engine,get_db
 
@@ -131,6 +131,27 @@ def create_post(post:PostCreate, db: Annotated[Session, Depends(get_db)]):
     db.commit()
     db.refresh(new_post)
     return new_post
+
+
+@app.delete('/api/post/{post_id}', status_code=status.HTTP_201_CREATED)
+def delete_post(post_id: int, db: Annotated[Session, Depends(get_db)]):
+    result = db.execute(select(modals.Post).where(modals.Post.id == post_id)).scalar_one_or_none()
+    if not result:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='No Such post found')
+    db.delete(result)
+    db.commit()
+
+@app.put('/api/post/{post_id}', response_model=PostResponse)
+def update_post(post_id: int, data: PostUpdate, db: Annotated[Session, Depends(get_db)]):
+    post = db.execute(select(modals.Post).where(modals.Post.id == post_id)).scalar_one_or_none()
+    if not post :
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='No Such post found')
+    update_data = data.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(post, key, value)
+    db.commit()
+    db.refresh(post)
+    return post
 
 
 ## StarletteHTTPException Handler
