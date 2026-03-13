@@ -17,7 +17,10 @@
       <div
         class="article-metadata mb-2 flex items-center gap-3 text-sm opacity-70"
       >
-        <a href="#" class="font-medium hover:underline">
+        <a
+          href="{{url_for('user_posts', user_id=post.author.id)}}"
+          class="font-medium hover:underline"
+        >
           {{ post.author.username }}
         </a>
         <span>{{ post.date_posted.strftime("%B %d, %Y") }}</span>
@@ -33,12 +36,12 @@
 
       <!-- Actions -->
       <div class="mt-4 pt-4 border-t flex gap-2">
-        <a
-          href="#"
+        <button
+          onclick="openEditModal()"
           class="px-4 py-2 border rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition"
         >
           Edit Post
-        </a>
+        </button>
 
         <button
           onclick="openDeleteModal()"
@@ -76,6 +79,7 @@
       </button>
 
       <button
+        id="confirmDelete"
         type="submit"
         class="px-4 py-2 border border-red-500 text-red-500 rounded-md hover:bg-red-500 hover:text-white transition"
       >
@@ -84,6 +88,74 @@
     </form>
   </div>
 </div>
+
+<!-- ================= EDIT POST MODAL ================= -->
+<div
+  id="editPostModal"
+  class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50"
+>
+  <div
+    class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full max-w-lg p-6"
+  >
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold">Edit Post</h2>
+      <button
+        id="closeEditModal"
+        class="text-gray-500 hover:text-red-500 text-xl"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form id="editPostForm" class="space-y-4">
+      <input type="hidden" name="post_id" />
+
+      <div>
+        <label class="block text-sm mb-1">Title</label>
+        <input
+          type="text"
+          name="title"
+          required
+          class="w-full border rounded px-3 py-2 dark:bg-gray-700"
+          value="{{ post.title }}"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1">Content</label>
+        <textarea
+          name="content"
+          rows="4"
+          required
+          class="w-full border rounded px-3 py-2 dark:bg-gray-700"
+        >
+{{ post.content }}</textarea
+        >
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          id="cancelEditModal"
+          class="px-4 py-2 border rounded"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="bg-slate-700 text-white px-4 py-2 rounded hover:bg-slate-600"
+        >
+          Update
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock content %} {% block scripts %}
 
 <!-- Modal Script -->
 
@@ -97,5 +169,81 @@
     document.getElementById("deleteModal").classList.add("hidden");
   }
 </script>
+<script>
+  const editModal = document.getElementById("editPostModal");
 
-{% endblock content %}
+  function openEditModal() {
+    editModal.classList.remove("hidden");
+    editModal.classList.add("flex");
+  }
+
+  function closeEditModal() {
+    editModal.classList.add("hidden");
+  }
+
+  document.getElementById("closeEditModal").onclick = closeEditModal;
+  document.getElementById("cancelEditModal").onclick = closeEditModal;
+</script>
+
+<script>
+  const editForm = document.getElementById("editPostForm");
+  const postId = Number("{{ post.id }}");
+
+  editForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // collect form data automatically
+    const formData = new FormData(editForm);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw result;
+      }
+
+      toast.success("Post updated successfully ✏️");
+
+      closeEditModal();
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 700);
+    } catch (err) {
+      toast.error(err);
+    }
+  });
+</script>
+
+<script>
+  const deleteBtn = document.getElementById("confirmDelete");
+
+  deleteBtn.addEventListener("click", async () => {
+    try {
+      const postId = "{{post.id}}";
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw error;
+      }
+      window.location.href = "/";
+      toast.success("Post deleted successfully 🗑️");
+      closeDeleteModal();
+    } catch (err) {
+      toast.error(err);
+    }
+  });
+</script>
+{% endblock scripts %}

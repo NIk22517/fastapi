@@ -12,7 +12,7 @@ router = APIRouter()
 
 @router.get('', response_model=list[PostResponse])
 async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.Post).options(selectinload(models.Post.author)))
+    result = await db.execute(select(models.Post).options(selectinload(models.Post.author)).order_by(models.Post.date_posted.desc()))
     posts = result.scalars().all()
     return posts
 
@@ -46,20 +46,31 @@ async def create_post(post:PostCreate, db: Annotated[AsyncSession, Depends(get_d
 
 @router.delete('/{post_id}', status_code=status.HTTP_201_CREATED)
 async def delete_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.Post).where(models.Post.id == post_id)).scalar_one_or_none()
-    if not result:
+    result = await db.execute(select(models.Post).where(models.Post.id == post_id))
+    post = result.scalar_one_or_none()
+    if not post:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='No Such post found')
-    await db.delete(result)
+    await db.delete(post)
     await db.commit()
 
-@router.put('/{post_id}', response_model=PostResponse)
-async def update_post(post_id: int, data: PostUpdate, db: Annotated[AsyncSession, Depends(get_db)]):
-    post = await db.execute(select(models.Post).where(models.Post.id == post_id)).scalar_one_or_none()
-    if not post :
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='No Such post found')
+@router.put("/{post_id}", response_model=PostResponse)
+async def update_post(
+    post_id: int,
+    data: PostUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    result = await db.execute(
+        select(models.Post).where(models.Post.id == post_id)
+    )
+    post = result.scalar_one_or_none()
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No such post found",
+        )
     update_data = data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(post, key, value)
     await db.commit()
-    await db.refresh(post, attribute_names=['author'])
+    await db.refresh(post, attribute_names=["author"])
     return post

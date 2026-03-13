@@ -43,6 +43,12 @@
 
         <!-- Right Nav -->
         <div class="flex items-center gap-3">
+          <button
+            id="new-post-add"
+            class="border border-white px-3 py-1 rounded hover:bg-white hover:text-slate-700 transition"
+          >
+            Add Post
+          </button>
           <a
             href="#"
             class="border border-white px-3 py-1 rounded hover:bg-white hover:text-slate-700 transition"
@@ -125,6 +131,75 @@
       </div>
     </main>
 
+    <!-- ============ Add Post ============= -->
+
+    <!-- ================= ADD POST MODAL ================= -->
+    <div
+      id="postModal"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50"
+    >
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-full max-w-lg p-6"
+      >
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold">Create Post</h2>
+          <button
+            id="closeModal"
+            class="text-gray-500 hover:text-red-500 text-xl"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Form -->
+        <form id="postForm" class="space-y-4">
+          <div>
+            <label class="block text-sm mb-1">Title</label>
+            <input
+              type="text"
+              name="title"
+              required
+              class="w-full border rounded px-3 py-2 dark:bg-gray-700"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm mb-1">Content</label>
+            <textarea
+              name="content"
+              rows="4"
+              required
+              class="w-full border rounded px-3 py-2 dark:bg-gray-700"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button
+              type="button"
+              id="cancelModal"
+              class="px-4 py-2 border rounded"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="bg-slate-700 text-white px-4 py-2 rounded hover:bg-slate-600"
+            >
+              Create
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= GLOBAL TOAST ================= -->
+    <div
+      id="toast-container"
+      class="fixed top-5 right-5 z-[100] flex flex-col gap-3"
+    ></div>
+
     <!-- ================= FOOTER ================= -->
     <footer class="bg-gray-200 dark:bg-gray-800 border-t mt-10 py-4">
       <div class="max-w-7xl mx-auto text-center text-sm">
@@ -171,5 +246,60 @@
 
       setTheme(localStorage.getItem("theme") || "auto");
     </script>
+
+    <!-- Add New Post -->
+    <script>
+      const modal = document.getElementById("postModal");
+      const openBtn = document.getElementById("new-post-add");
+      const closeBtn = document.getElementById("closeModal");
+      const cancelBtn = document.getElementById("cancelModal");
+      const form = document.getElementById("postForm");
+
+      openBtn.addEventListener("click", () => {
+        modal.classList.remove("hidden");
+      });
+
+      closeBtn.addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+
+      // Submit form
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const data = {
+          title: form.title.value,
+          content: form.content.value,
+          user_id: 1,
+        };
+
+        try {
+          const res = await fetch("/api/posts", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          });
+          if (!res.ok) {
+            const error = await res.json();
+            console.log(error, "error");
+            throw error;
+          }
+          toast.success("Post created successfully 🚀");
+          form.reset();
+          modal.classList.add("hidden");
+          setTimeout(() => location.reload(), 800);
+        } catch (err) {
+          toast.error(err);
+        }
+      });
+    </script>
+    <script src="/static/js/toast.js"></script>
+    {% block scripts %} {% endblock scripts %}
   </body>
 </html>
