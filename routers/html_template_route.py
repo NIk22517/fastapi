@@ -11,6 +11,14 @@ router = APIRouter()
 
 templates = Jinja2Templates(directory='templates')
 
+@router.get('/login')
+def login_page(request:Request):
+    return templates.TemplateResponse(request=request, name='login.html', context={'title': 'Log-In'})
+
+@router.get('/signup')
+def register_page(request:Request):
+    return templates.TemplateResponse(request=request, name='register.html', context={'title': 'Register Page'})
+
 @router.get('/',  include_in_schema=False, name='home')
 @router.get('/post', include_in_schema=False, name='posts')
 async def home(request:Request,db: Annotated[AsyncSession, Depends(get_db)]):

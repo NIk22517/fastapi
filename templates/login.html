@@ -1,0 +1,88 @@
+{% extends "layout.html" %} {% block content %}
+<div class="max-w-md mx-auto mt-10 bg-white shadow-md rounded-lg p-6">
+  <h2 class="text-2xl font-semibold mb-6 text-gray-800">Login</h2>
+
+  <form id="loginForm" class="space-y-4">
+    <div>
+      <label for="email" class="block text-sm font-medium text-gray-700">
+        Email
+      </label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+
+    <div>
+      <label for="password" class="block text-sm font-medium text-gray-700">
+        Password
+      </label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        required
+        class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+
+    <button
+      type="submit"
+      class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition"
+    >
+      Login
+    </button>
+  </form>
+
+  <p class="mt-4 text-sm text-gray-600">
+    Don't have an account?
+    <a
+      href="{{ url_for('register_page') }}"
+      class="text-blue-600 hover:underline"
+    >
+      Register here
+    </a>
+  </p>
+</div>
+{% endblock content %} {% block scripts %}
+<script type="module">
+  const loginForm = document.getElementById("loginForm");
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(loginForm);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        localStorage.setItem("access_token", data.access_token);
+
+        toast.success("Login successful!");
+
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 800);
+      } else {
+        const error = await response.json();
+        toast.error(error);
+      }
+    } catch (error) {
+      toast.error("Network error. Please try again.");
+    }
+  });
+</script>
+{% endblock scripts %}

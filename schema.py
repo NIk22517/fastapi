@@ -9,7 +9,7 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    pass
+    password: str = Field(min_length=8)
 
 
 class UserResponse(UserBase):
@@ -19,6 +19,14 @@ class UserResponse(UserBase):
     image_file: str | None
     image_path: str
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str 
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
 
 class PostBase(BaseModel):
     title: str = Field(min_length=1, max_length=100)
@@ -26,7 +34,7 @@ class PostBase(BaseModel):
 
 
 class PostCreate(PostBase):
-    user_id: int 
+   pass
 
 
 class PostUpdate(BaseModel):
